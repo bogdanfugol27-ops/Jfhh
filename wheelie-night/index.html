@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wheelie Night</title>
+<style>
+body{margin:0;background:#141a30;color:#fff;font:18px sans-serif;text-align:center;user-select:none;touch-action:none}
+canvas{width:100%;max-width:400px}
+button{font-size:20px;padding:18px;margin:4px;min-width:42%;border:0;border-radius:12px;background:#ff5a36;color:#fff}
+</style>
+<div id="info"></div>
+<canvas id="c" width="400" height="420"></canvas><br>
+<button id="L">Тормоз</button><button id="R">Газ</button><br>
+<button id="S">Начать</button><button id="M">Режим: колесо</button>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d');
+let cars=false,run=false,gas=0,brake=0,a=0,w=0,x=250,coins=0,green=0,list=[],last=0;
+function start(){run=true;a=w=green=gas=brake=0;x=250;list=[{x:150,y:-100},{x:250,y:-350}]}
+$('S').onclick=start;
+$('M').onclick=()=>{cars=!cars;run=false;
+  $('M').textContent='Режим: '+(cars?'машины':'колесо');
+  $('L').textContent=cars?'Влево':'Тормоз';$('R').textContent=cars?'Вправо':'Газ'};
+$('L').onpointerdown=()=>{if(cars)x=150;else brake=1};
+$('R').onpointerdown=()=>{if(cars)x=250;else gas=1};
+onpointerup=onpointercancel=()=>gas=brake=0;
+function box(c,X,Y,W,H){g.fillStyle=c;g.fillRect(X,Y,W,H)}
+function loop(t){
+  const d=Math.min((t-last)/1000,.05);last=t;
+  g.clearRect(0,0,400,420);
+  if(cars){
+    box('#34343c',100,0,200,420);box('#eee',198,0,4,420);
+    for(const c of list){
+      if(run){c.y+=260*d;
+        if(c.y>420){c.y=-160;c.x=Math.random()<.5?150:250;coins+=5}
+        if(c.x==x&&c.y>260&&c.y<390)run=false}
+      box('#3b82f6',c.x-25,c.y,50,80)}
+    box('#f43',x-12,320,24,60);
+  }else{
+    if(run){
+      w+=((gas?7:0)-(brake?5:0)-4*Math.cos(a+.25))*d;w*=1-1.5*d;a+=w*d;
+      if(a<0)a=w=0;
+      if(a>1.75)run=false;
+      if(a>.7&&a<1.24){green+=d;if(green>=1){green--;coins+=5}}else green=0}
+    box('#34343c',0,320,400,20);
+    g.save();g.translate(140,296);g.rotate(-a);
+    box('#f43',0,-30,110,20);box('#24c',30,-85,25,55);
+    g.strokeStyle='#ccc';g.lineWidth=8;
+    for(const X of[0,110]){g.beginPath();g.arc(X,0,24,0,7);g.stroke()}
+    g.restore();
+    box('#777',50,380,300,12);box('#3c6',170,380,93,12);box('#fff',48+a/1.75*300,374,6,24);
+  }
+  $('info').textContent='Монеты: '+coins+(run?'':' · Нажмите «Начать»');
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
